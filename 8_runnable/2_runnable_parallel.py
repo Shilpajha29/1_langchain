@@ -1,0 +1,30 @@
+from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_core.prompts import PromptTemplate
+from langchain_core.output_parsers import StrOutputParser
+from dotenv import load_dotenv
+from langchain_classic.schema.runnable import RunnableSequence, RunnableParallel
+
+load_dotenv()
+prompt1 = PromptTemplate(
+    template='Generate a tweet about {topic}',
+    input_variables=['topic']
+)
+
+model = ChatGoogleGenerativeAI(model="gemini-3.5-flash-lite")
+
+parser=StrOutputParser()
+
+prompt2=PromptTemplate(
+    template='Create a post about {topic}',
+    input_variables=['topic']
+)
+
+parallel_chain= RunnableParallel(
+    {
+        'tweet': RunnableSequence(prompt1, model, parser),
+        'linkedin': RunnableSequence(prompt2, model, parser)
+    }
+)
+
+
+parallel_chain.invoke({'topic': 'AI'})
